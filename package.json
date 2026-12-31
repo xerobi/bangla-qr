@@ -1,0 +1,22 @@
+{
+  "name": "bangla-qr",
+  "module": "src/index.ts",
+  "type": "module",
+  "scripts": {
+    "typecheck": "bun check",
+    "check": "biome check .",
+    "fix": "biome check --write .",
+    "lint:plugins": "biome lint --only=plugin ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@types/bun": "latest",
+    "@xerobi/biome": "^0.2.8",
+    "lefthook": "^2.3.3"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  }
+}
