@@ -57,7 +57,7 @@ describe('cli', () => {
 
   it('computes a CRC and encodes TLV', async () => {
     expect((await cli('crc', '123456789')).out).toBe('29B1')
-    expect((await cli('tlv', 'encode', '59', 'Rahim')).out).toBe('5905Rahim')
+    expect((await cli('tlv', 'encode', '59', 'Anis')).out).toBe('5904Anis')
   })
 
   it('writes an image and reads it back', async () => {

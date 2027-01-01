@@ -90,10 +90,10 @@ describe('validatePayload', () => {
   const body = good.slice(0, -8)
 
   it('detects tampering', () => {
-    const tampered = good.replace('Rahim', 'Karim')
+    const tampered = good.replace('Anis', 'Rafi')
     expect(codes(tampered)).toEqual(['CRC_MISMATCH:63'])
     expect(() => parsePayload(tampered)).toThrow(/CRC/)
-    expect(parsePayload(tampered, { verifyChecksum: false }).merchantName).toBe('Karim Store')
+    expect(parsePayload(tampered, { verifyChecksum: false }).merchantName).toBe('Rafi Store')
   })
 
   it('reports a foreign currency and country', () => {
