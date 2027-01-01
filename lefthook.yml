@@ -15,7 +15,7 @@ pre-commit:
       stage_fixed: true
 
     - name: whitespace
-      run: git diff --cached --check
+      run: git --no-pager diff --cached --check
 
 commit-msg:
   jobs:
