@@ -1,6 +1,6 @@
 {
   "name": "bangla-qr",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Build, parse and validate Bangla QR merchant payment codes (EMVCo payloads) for Bangladesh, with errors explained.",
   "keywords": [
     "bangla-qr",
