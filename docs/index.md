@@ -2,7 +2,7 @@
 
 ## title: Getting started
 
-[Getting started](index.md) · [API](api.md) · [Errors](errors.md) · [Format](format.md) · [Releasing](releasing.md)
+[Getting started](index.md) · [API](api.md) · [CLI](cli.md) · [Errors](errors.md) · [Format](format.md) · [Releasing](releasing.md)
 
 # Getting started
 
@@ -67,13 +67,13 @@ const png = toPng(payload, { moduleSize: 8 })
 
 ## Read an image
 
-`readImage(image, decode)` runs your decoder, normally the qrbar reader, and validates the text. The decoder returns a string, `{ text }` or `null`.
+`readImage` reads the code with qrbar and validates the text. Give it PNG file bytes, or pixels such as a canvas `ImageData`.
 
 ```ts
-import { type QrDecoder, readImage } from 'bangla-qr/image'
+import { readFile } from 'node:fs/promises'
+import { readImage } from 'bangla-qr/image'
 
-declare const decode: QrDecoder<Uint8Array>
-declare const bytes: Uint8Array
-
-const { valid, errors, data } = await readImage(bytes, decode)
+const { valid, errors, data } = await readImage(new Uint8Array(await readFile('qr.png')))
 ```
+
+For other formats, pass your own decoder as the second argument. It returns a string, `{ text }` or `null`.

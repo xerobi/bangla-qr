@@ -2,7 +2,7 @@
 
 ## title: Releasing
 
-[Getting started](index.md) · [API](api.md) · [Errors](errors.md) · [Format](format.md) · [Releasing](releasing.md)
+[Getting started](index.md) · [API](api.md) · [CLI](cli.md) · [Errors](errors.md) · [Format](format.md) · [Releasing](releasing.md)
 
 # Releasing
 
@@ -20,6 +20,7 @@ npm only lets you add a trusted publisher to a package that exists, so publish 0
 6. On npmjs.com, open the package settings and add a GitHub Actions trusted publisher: owner `xerobi`, repository `bangla-qr`, workflow `publish.yml`, environment `npm`, allowing `npm publish`.
 7. On GitHub, create an environment named `npm`.
 8. Run `bun run publish tag`. This creates the `v0.1.0` tag and release. The workflow skips npm, which already has 0.1.0, and publishes `@xerobi/bangla-qr` to GitHub Packages.
+9. Within 2 days of step 6, run `bun run publish patch`. A new trusted publisher expires if it has not completed a publish in that time, and step 8 does not publish to npm.
 
 ## Later releases
 

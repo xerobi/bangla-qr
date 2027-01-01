@@ -2,7 +2,7 @@
 
 ## title: Payload format
 
-[Getting started](index.md) · [API](api.md) · [Errors](errors.md) · [Format](format.md) · [Releasing](releasing.md)
+[Getting started](index.md) · [API](api.md) · [CLI](cli.md) · [Errors](errors.md) · [Format](format.md) · [Releasing](releasing.md)
 
 # Payload format
 

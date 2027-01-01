@@ -20,6 +20,12 @@ describe('images', () => {
     expect(() => toSvg('garbage')).toThrow(BanglaQrError)
   })
 
+  it('reads back the PNG it draws', async () => {
+    const result = await readImage(toPng(input))
+    expect(result.valid).toBe(true)
+    expect(result.data).toMatchObject({ merchantName: 'Rahim Store' })
+  })
+
   it('validates decoded text', async () => {
     const payload = buildPayload(input)
     const result = await readImage('image', () => ({ text: payload }))

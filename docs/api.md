@@ -2,7 +2,7 @@
 
 ## title: API
 
-[Getting started](index.md) · [API](api.md) · [Errors](errors.md) · [Format](format.md) · [Releasing](releasing.md)
+[Getting started](index.md) · [API](api.md) · [CLI](cli.md) · [Errors](errors.md) · [Format](format.md) · [Releasing](releasing.md)
 
 # API
 
@@ -33,9 +33,9 @@ Never throws for bad payloads. Returns `{ valid, errors, warnings, data? }`.
 
 ## bangla-qr/image
 
-- `toSvg(source)`: SVG string.
+- `toSvg(source, { moduleSize, foreground, background })`: SVG string.
 - `toPng(source, { moduleSize, foreground, background })`: PNG bytes.
-- `readImage(image, decode)`: resolves to the same shape as `validatePayload`.
+- `readImage(image, decode?)`: resolves to the same shape as `validatePayload`. Bytes that are not a PNG are rejected unless you pass a decoder.
 
 ## Lower-level helpers
 

@@ -31,6 +31,16 @@ const svg = toSvg(payload)
 const png = toPng(payload, { moduleSize: 8 })
 ```
 
+## Command line
+
+```bash
+npx bangla-qr                     # interactive menu
+npx bangla-qr build -a '26:com.example.bank,01=M123' --mcc 5411 --name 'Rahim Store' --city Dhaka -o qr.png
+npx bangla-qr validate '<payload>'
+```
+
+See the [CLI guide](https://xerobi.github.io/bangla-qr/cli.html).
+
 ## Scope
 
 It checks the EMVCo merchant-presented format, BDT currency and `BD` country. It does not know which merchant accounts exist, and a valid result does not prove that a code belongs to the merchant or that a payment app will accept it. It is not affiliated with Bangladesh Bank.

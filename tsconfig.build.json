@@ -10,7 +10,7 @@
     "rewriteRelativeImportExtensions": true,
     "target": "ES2022",
     "lib": ["ES2022"],
-    "types": []
+    "types": ["node"]
   },
   "include": ["src"]
 }
