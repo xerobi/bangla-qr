@@ -1,9 +1,3 @@
----
-
-## title: Command line
-
-[Getting started](index.md) · [API](api.md) · [CLI](cli.md) · [Errors](errors.md) · [Format](format.md) · [Releasing](releasing.md)
-
 # Command line
 
 Install with `npm install -g bangla-qr`, or use `npx bangla-qr`. Run it without arguments for a menu.

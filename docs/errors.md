@@ -1,9 +1,3 @@
----
-
-## title: Errors
-
-[Getting started](index.md) · [API](api.md) · [CLI](cli.md) · [Errors](errors.md) · [Format](format.md) · [Releasing](releasing.md)
-
 # Errors
 
 Every issue has `code`, `severity`, `path`, `message` and `hint`. The path is a tag such as `59` or `62.01`.

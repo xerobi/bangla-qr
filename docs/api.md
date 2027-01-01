@@ -1,9 +1,3 @@
----
-
-## title: API
-
-[Getting started](index.md) · [API](api.md) · [CLI](cli.md) · [Errors](errors.md) · [Format](format.md) · [Releasing](releasing.md)
-
 # API
 
 ## buildPayload(input)

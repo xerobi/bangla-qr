@@ -1,9 +1,3 @@
----
-
-## title: Payload format
-
-[Getting started](index.md) · [API](api.md) · [CLI](cli.md) · [Errors](errors.md) · [Format](format.md) · [Releasing](releasing.md)
-
 # Payload format
 
 Bangla QR adopts the EMVCo Merchant-Presented QR Code Specification, as stated in Bangladesh Bank's [Bangla QR guidelines](https://www.bb.org.bd/mediaroom/circulars/psd/jan062021psd01.pdf) (PSD Circular No. 01/2021).

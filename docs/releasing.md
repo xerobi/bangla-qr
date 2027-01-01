@@ -1,9 +1,3 @@
----
-
-## title: Releasing
-
-[Getting started](index.md) · [API](api.md) · [CLI](cli.md) · [Errors](errors.md) · [Format](format.md) · [Releasing](releasing.md)
-
 # Releasing
 
 You need Bun, Node 24 and the GitHub CLI (`gh auth login`).
@@ -38,4 +32,9 @@ Use `bun run publish`, not `bun publish`.
 
 ## Documentation site
 
-In the repository settings, under Pages, choose "Deploy from a branch", branch `main`, folder `/docs`.
+In the repository settings, under Pages, set the source to "GitHub Actions". The `docs.yml` workflow then builds and deploys the site when `docs/` changes on `main`. You can also run it by hand from the Actions tab.
+
+```bash
+bun run docs:dev      # local preview with reload
+bun run docs:build    # production build, fails on dead links
+```
