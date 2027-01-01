@@ -73,7 +73,7 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@types/bun": "latest",
-    "@types/node": "^24",
+    "@types/node": "^26",
     "@xerobi/biome": "^0.2.8",
     "lefthook": "^2.3.3",
     "typescript": "^7",
