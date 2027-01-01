@@ -15,10 +15,14 @@ Install with `npm install -g bangla-qr`, or use `npx bangla-qr`. Run it without 
 | `validate [payload]`                             | Explain problems; `--json` for scripts                        |
 | `image [payload] -o <file>`                      | Draw an existing payload                                      |
 | `read <image>`                                   | Read a PNG (`-` for stdin) and validate it                    |
+| `amount <taka> [payload]`                        | Make a dynamic code from an existing one                      |
+| `inspect [payload]`                              | Show every tag with its meaning                               |
 | `crc <text>`                                     | Compute the checksum                                          |
 | `tlv encode <tag> <value>` / `tlv decode <data>` | Work with single objects                                      |
 
 `validate`, `parse` and `image` read standard input when the payload is omitted. The exit code is 0 for success, 1 for errors and 130 when you cancel.
+
+`validate --bn` explains problems in Bangla. `build`, `image` and `amount` accept `--terminal`, `--ecc` and `--border`.
 
 ## build
 

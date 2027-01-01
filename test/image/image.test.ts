@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { readImage, toPng, toSvg } from '../src/image.ts'
-import { BanglaQrError, type BuildInput, buildPayload } from '../src/index.ts'
+import { readImage, toPng, toSvg } from '../../src/image/index.ts'
+import { BanglaQrError, type BuildInput, buildPayload } from '../../src/index.ts'
 
 const input: BuildInput = {
   merchantAccounts: [{ tag: '26', guid: 'com.example.bank', fields: { '01': 'M123' } }],

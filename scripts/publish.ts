@@ -147,7 +147,15 @@ function main(): void {
       source.replace(`"version": "${current}"`, `"version": "${version}"`),
     )
   }
-  for (const [file, ...rest] of steps) run(file, ...rest)
+  try {
+    for (const [file, ...rest] of steps) run(file, ...rest)
+  } catch (error) {
+    // If the release commit never happened, put the old version back.
+    if (command !== 'tag' && read('git', 'status', '--porcelain', 'package.json')) {
+      run('git', 'restore', '--staged', '--worktree', 'package.json')
+    }
+    throw error
+  }
   console.log('\nDone. Watch the Publish workflow with: gh run watch')
 }
 

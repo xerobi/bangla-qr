@@ -3,12 +3,20 @@
  *
  * @packageDocumentation
  */
-import { decodePNG, decodeQR, encodeQR, renderPNG, renderSVG } from 'qrbar'
+import {
+  decodePNG,
+  decodeQR,
+  encodeQR,
+  renderPNG,
+  renderPNGDataURL,
+  renderSVG,
+  renderUnicodeCompact,
+} from 'qrbar'
 
-import { buildPayload } from './build.ts'
-import { BanglaQrError, issue } from './errors.ts'
-import type { BuildInput } from './types.ts'
-import { type ValidationResult, validatePayload } from './validate.ts'
+import { BanglaQrError, issue } from '../core/errors.ts'
+import type { BuildInput } from '../core/types.ts'
+import { buildPayload } from '../payload/build.ts'
+import { type ValidationResult, validatePayload } from '../payload/validate.ts'
 
 /** Appearance of an SVG or PNG image. */
 export interface ImageOptions {
@@ -18,6 +26,10 @@ export interface ImageOptions {
   foreground?: string
   /** Hex colour of the background. */
   background?: string
+  /** Quiet zone in modules. Defaults to 4; below 2 some scanners fail. */
+  border?: number
+  /** Error correction level. Defaults to `M`; use `Q` or `H` for prints that wear. */
+  ecc?: 'L' | 'M' | 'Q' | 'H'
 }
 
 /** A PNG file as bytes, or decoded pixels such as a canvas `ImageData`. */
@@ -33,17 +45,17 @@ export type QrDecoder<T> = (image: T) => QrDecoderResult | Promise<QrDecoderResu
 export type QrDecoderResult = string | { text: string } | null | undefined
 
 /**
- * Builds or checks a payload, then encodes it with error correction level M.
+ * Builds or checks a payload, then encodes it then encodes it.
  *
  * @param source - Builder input, or a payload string.
  * @returns The qrbar symbol.
  * @throws {@link BanglaQrError} If the code would be invalid.
  */
-function toSymbol(source: BuildInput | string) {
-  if (typeof source !== 'string') return encodeQR(buildPayload(source), { ecc: 'M' })
+function toSymbol(source: BuildInput | string, ecc: ImageOptions['ecc'] = 'M') {
+  if (typeof source !== 'string') return encodeQR(buildPayload(source), { ecc })
   const { valid, errors } = validatePayload(source)
   if (!valid) throw new BanglaQrError(errors)
-  return encodeQR(source, { ecc: 'M' })
+  return encodeQR(source, { ecc })
 }
 
 /**
@@ -55,7 +67,7 @@ function toSymbol(source: BuildInput | string) {
  * @throws {@link BanglaQrError} If the code would be invalid.
  */
 export function toSvg(source: BuildInput | string, options: ImageOptions = {}): string {
-  return renderSVG(toSymbol(source), options)
+  return renderSVG(toSymbol(source, options.ecc), options)
 }
 
 /**
@@ -67,7 +79,30 @@ export function toSvg(source: BuildInput | string, options: ImageOptions = {}): 
  * @throws {@link BanglaQrError} If the code would be invalid.
  */
 export function toPng(source: BuildInput | string, options: ImageOptions = {}): Uint8Array {
-  return renderPNG(toSymbol(source), options)
+  return renderPNG(toSymbol(source, options.ecc), options)
+}
+
+/**
+ * Draws a Bangla QR code as a PNG `data:` URL, ready for an `<img>` tag.
+ *
+ * @param source - Builder input, or a payload string.
+ * @param options - Size, colours and error correction.
+ * @returns The data URL.
+ * @throws {@link BanglaQrError} If the code would be invalid.
+ */
+export function toDataUrl(source: BuildInput | string, options: ImageOptions = {}): string {
+  return renderPNGDataURL(toSymbol(source, options.ecc), options)
+}
+
+/**
+ * Draws a Bangla QR code as text for a terminal.
+ *
+ * @param source - Builder input, or a payload string.
+ * @returns Lines of half-block characters with explicit black and white colours.
+ * @throws {@link BanglaQrError} If the code would be invalid.
+ */
+export function toTerminal(source: BuildInput | string): string {
+  return renderUnicodeCompact(toSymbol(source), { ansi: true })
 }
 
 /**

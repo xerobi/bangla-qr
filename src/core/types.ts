@@ -61,6 +61,16 @@ export interface LocalizedMerchant {
   city?: string
 }
 
+/** Unreserved template (tags 80 to 99) for scheme or merchant specific data. */
+export interface UnreservedTemplate {
+  /** Tag from `"80"` to `"99"`. */
+  tag: string
+  /** Identifier of whoever defines the fields (sub-tag `00`). */
+  guid: string
+  /** Sub-fields keyed by two-digit sub-tag. */
+  fields?: Record<string, string>
+}
+
 /** Input accepted by {@link buildPayload}. Currency (BDT) and country (BD) are set for you. */
 export interface BuildInput {
   /** At least one merchant account. */
@@ -83,6 +93,8 @@ export interface BuildInput {
   additionalData?: AdditionalData
   /** Name and city in an alternate language. */
   localized?: LocalizedMerchant
+  /** Templates with tags 80 to 99. */
+  unreservedTemplates?: UnreservedTemplate[]
 }
 
 /** One decoded Tag-Length-Value object. */
@@ -111,6 +123,8 @@ export interface BanglaQrData {
   additionalData?: AdditionalData
   localized?: LocalizedMerchant
   crc?: string
+  /** Templates with tags 80 to 99. */
+  unreservedTemplates: UnreservedTemplate[]
   /** Every top-level object in order, including ones this library does not name. */
   objects: TlvObject[]
 }

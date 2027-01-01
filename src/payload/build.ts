@@ -1,8 +1,8 @@
-import { crc16 } from './crc.ts'
-import { BanglaQrError, issue } from './errors.ts'
-import { ADDITIONAL_DATA_TAGS, COUNTRY_BD, CURRENCY_BDT } from './fields.ts'
-import { encodeTlv } from './tlv.ts'
-import type { AdditionalData, BuildInput, MerchantAccount } from './types.ts'
+import { crc16 } from '../core/crc.ts'
+import { BanglaQrError, issue } from '../core/errors.ts'
+import { ADDITIONAL_DATA_TAGS, COUNTRY_BD, CURRENCY_BDT } from '../core/fields.ts'
+import { encodeTlv } from '../core/tlv.ts'
+import type { AdditionalData, BuildInput, MerchantAccount } from '../core/types.ts'
 import { validatePayload } from './validate.ts'
 
 /**
@@ -128,6 +128,18 @@ export function buildPayload(input: BuildInput): string {
     let body = encodeTlv('00', language, '64.00') + encodeTlv('01', name, '64.01')
     if (city !== undefined) body += encodeTlv('02', city, '64.02')
     add('64', body)
+  }
+
+  for (const template of [...(input.unreservedTemplates ?? [])].sort((a, b) =>
+    a.tag.localeCompare(b.tag),
+  )) {
+    if (!(Number(template.tag) >= 80)) fail(template.tag, 'Tag is not unreserved.', 'Use 80 to 99.')
+    let body = encodeTlv('00', template.guid, `${template.tag}.00`)
+    for (const [tag, value] of Object.entries(template.fields ?? {}).sort()) {
+      if (tag === '00') fail(`${template.tag}.00`, 'Sub-tag 00 is the GUID.', 'Set it with `guid`.')
+      body += encodeTlv(tag, value, `${template.tag}.${tag}`)
+    }
+    add(template.tag, body)
   }
 
   const unsigned = `${parts.join('')}6304`

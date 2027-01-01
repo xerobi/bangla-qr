@@ -4,7 +4,8 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { parseAccount, run } from '../src/cli.ts'
+import { parseAccount } from '../../src/cli/input.ts'
+import { run } from '../../src/cli/run.ts'
 
 /** Runs the CLI without a terminal and collects its output. */
 async function cli(...argv: string[]) {

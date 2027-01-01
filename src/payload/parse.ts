@@ -1,8 +1,15 @@
-import { crc16 } from './crc.ts'
-import { BanglaQrError, type Issue, issue } from './errors.ts'
-import { ADDITIONAL_DATA_TAGS } from './fields.ts'
-import { decodeTlv } from './tlv.ts'
-import type { AdditionalData, BanglaQrData, MerchantAccount, Tip, TlvObject } from './types.ts'
+import { crc16 } from '../core/crc.ts'
+import { BanglaQrError, type Issue, issue } from '../core/errors.ts'
+import { ADDITIONAL_DATA_TAGS } from '../core/fields.ts'
+import { decodeTlv } from '../core/tlv.ts'
+import type {
+  AdditionalData,
+  BanglaQrData,
+  MerchantAccount,
+  Tip,
+  TlvObject,
+  UnreservedTemplate,
+} from '../core/types.ts'
 
 /** Options for {@link parsePayload}. */
 export interface ParseOptions {
@@ -60,7 +67,15 @@ export function toData(objects: TlvObject[]): BanglaQrData {
     }
   }
 
+  const unreservedTemplates: UnreservedTemplate[] = objects
+    .filter(({ tag }) => Number(tag) >= 80)
+    .map(({ tag, value }) => {
+      const { '00': guid = '', ...fields } = Object.fromEntries(template(tag, value))
+      return { tag, guid, fields }
+    })
+
   const data: BanglaQrData = {
+    unreservedTemplates,
     payloadFormatIndicator: values.get('00'),
     merchantAccounts,
     merchantCategoryCode: values.get('52'),

@@ -9,7 +9,7 @@ import {
   encodeTlv,
   parsePayload,
   validatePayload,
-} from '../src/index.ts'
+} from '../../src/index.ts'
 
 const base: BuildInput = {
   merchantAccounts: [{ tag: '26', guid: 'com.example.bank', fields: { '01': 'M123' } }],

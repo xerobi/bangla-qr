@@ -1,8 +1,8 @@
-import { BanglaQrError, type Issue, issue } from './errors.ts'
-import { COUNTRY_BD, CURRENCY_BDT } from './fields.ts'
+import { BanglaQrError, type Issue, issue } from '../core/errors.ts'
+import { COUNTRY_BD, CURRENCY_BDT } from '../core/fields.ts'
+import { decodeTlv } from '../core/tlv.ts'
+import type { BanglaQrData } from '../core/types.ts'
 import { checkCrc, toData } from './parse.ts'
-import { decodeTlv } from './tlv.ts'
-import type { BanglaQrData } from './types.ts'
 
 /** Result of {@link validatePayload}. */
 export interface ValidationResult {
@@ -180,6 +180,21 @@ function checkRelations(values: Map<string, string>, found: Issue[]): void {
       )
     } else if (guid.length > 32) {
       found.push(issue('TOO_LONG', `${tag}.00`, 'GUID is too long.', 'Use at most 32 characters.'))
+    }
+  }
+
+  for (const [tag, value] of values) {
+    if (Number(tag) < 80) continue
+    const guid = decodeTlv(value, tag).find((object) => object.tag === '00')?.value
+    if (!guid || guid.length > 32) {
+      found.push(
+        issue(
+          'INVALID_VALUE',
+          `${tag}.00`,
+          'Template needs a GUID.',
+          'Add sub-tag 00, 1 to 32 long.',
+        ),
+      )
     }
   }
 
