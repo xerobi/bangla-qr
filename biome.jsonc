@@ -5,5 +5,13 @@
     "clientKind": "git",
     "useIgnoreFile": true
   },
-  "plugins": ["@xerobi/biome/presets/recommended"]
+  "plugins": ["@xerobi/biome/presets/recommended"],
+  "overrides": [
+    {
+      "includes": ["**/*.md"],
+      "formatter": { "enabled": false },
+      "linter": { "enabled": false },
+      "assist": { "enabled": false }
+    }
+  ]
 }
