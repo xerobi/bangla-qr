@@ -22,7 +22,7 @@ async function cli(...argv: string[]) {
 const flags = [
   ['--account', '26:com.example.bank,01=M123'],
   ['--mcc', '5411'],
-  ['--name', 'Rahim Store'],
+  ['--name', 'Anis Store'],
   ['--city', 'Dhaka'],
 ].flat()
 

@@ -14,7 +14,7 @@ import {
 const input: BuildInput = {
   merchantAccounts: [{ tag: '26', guid: 'com.example.bank', fields: { '01': 'M123' } }],
   merchantCategoryCode: '5411',
-  merchantName: 'Rahim Store',
+  merchantName: 'Anis Store',
   merchantCity: 'Dhaka',
   additionalData: { storeLabel: 'S1' },
   unreservedTemplates: [{ tag: '80', guid: 'com.example.shop', fields: { '01': 'x' } }],

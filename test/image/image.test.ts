@@ -6,7 +6,7 @@ import { BanglaQrError, type BuildInput, buildPayload } from '../../src/index.ts
 const input: BuildInput = {
   merchantAccounts: [{ tag: '26', guid: 'com.example.bank', fields: { '01': 'M123' } }],
   merchantCategoryCode: '5411',
-  merchantName: 'Rahim Store',
+  merchantName: 'Anis Store',
   merchantCity: 'Dhaka',
 }
 
@@ -23,7 +23,7 @@ describe('images', () => {
   it('reads back the PNG it draws', async () => {
     const result = await readImage(toPng(input))
     expect(result.valid).toBe(true)
-    expect(result.data).toMatchObject({ merchantName: 'Rahim Store' })
+    expect(result.data).toMatchObject({ merchantName: 'Anis Store' })
   })
 
   it('validates decoded text', async () => {

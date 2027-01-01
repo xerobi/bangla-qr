@@ -16,7 +16,7 @@ import { buildPayload } from 'bangla-qr'
 const payload = buildPayload({
   merchantAccounts: [{ tag: '26', guid: 'com.example.bank', fields: { '01': 'M123' } }],
   merchantCategoryCode: '5411',
-  merchantName: 'Rahim Store',
+  merchantName: 'Anis Store',
   merchantCity: 'Dhaka',
 })
 ```
@@ -27,11 +27,11 @@ Without `amount` the code is static and the customer types the amount. With `amo
 buildPayload({
   merchantAccounts: [{ tag: '26', guid: 'com.example.bank', fields: { '01': 'M123' } }],
   merchantCategoryCode: '5411',
-  merchantName: 'Rahim Store',
+  merchantName: 'Anis Store',
   merchantCity: 'Dhaka',
   amount: '150.50',
   additionalData: { billNumber: 'INV-1001' },
-  localized: { language: 'bn', name: 'রহিম স্টোর', city: 'ঢাকা' },
+  localized: { language: 'bn', name: 'আনিস স্টোর', city: 'ঢাকা' },
 })
 ```
 

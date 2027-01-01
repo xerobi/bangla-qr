@@ -24,7 +24,7 @@ Merchant account values below are placeholders.
 
 ```bash
 bangla-qr build -a '26:com.example.bank,01=M123' --mcc 5411 \
-  --name 'Rahim Store' --city Dhaka --amount 150.50 --bill-number INV-1 -o qr.png
+  --name 'Anis Store' --city Dhaka --amount 150.50 --bill-number INV-1 -o qr.png
 ```
 
 Run `bangla-qr build -h` for every option. Missing required values are asked for in a terminal; `-i` also asks for the optional amount. `--input merchant.json` takes the same shape as `buildPayload`, and flags override it. A comma cannot appear inside an `--account` value; use `--input` for that.

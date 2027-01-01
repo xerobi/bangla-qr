@@ -14,7 +14,7 @@ import {
 const base: BuildInput = {
   merchantAccounts: [{ tag: '26', guid: 'com.example.bank', fields: { '01': 'M123' } }],
   merchantCategoryCode: '5411',
-  merchantName: 'Rahim Store',
+  merchantName: 'Anis Store',
   merchantCity: 'Dhaka',
 }
 
@@ -50,7 +50,7 @@ describe('buildPayload and parsePayload', () => {
       pointOfInitiation: 'static',
       currency: '050',
       countryCode: 'BD',
-      merchantName: 'Rahim Store',
+      merchantName: 'Anis Store',
       merchantAccounts: base.merchantAccounts,
     })
     expect(data.amount).toBeUndefined()
@@ -62,7 +62,7 @@ describe('buildPayload and parsePayload', () => {
       postalCode: '1205',
       tip: { type: 'percentage', percentage: '5' },
       additionalData: { billNumber: 'INV-1', referenceLabel: 'R1' },
-      localized: { language: 'bn', name: 'রহিম স্টোর', city: 'ঢাকা' },
+      localized: { language: 'bn', name: 'আনিস স্টোর', city: 'ঢাকা' },
     }
     const payload = buildPayload({ ...base, ...extra })
     expect(validatePayload(payload)).toMatchObject({ valid: true, warnings: [] })

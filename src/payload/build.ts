@@ -82,7 +82,7 @@ function decimal(value: string | number): string {
  * buildPayload({
  *   merchantAccounts: [{ tag: '26', guid: 'com.example.bank', fields: { '01': 'M123' } }],
  *   merchantCategoryCode: '5411',
- *   merchantName: 'Rahim Store',
+ *   merchantName: 'Anis Store',
  *   merchantCity: 'Dhaka',
  *   amount: 150.5,
  * })
