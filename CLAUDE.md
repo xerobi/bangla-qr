@@ -1,7 +1,7 @@
 Default to using Bun instead of Node.js.
 
 - Use `bun <file>` instead of `node <file>` or `ts-node <file>`
-- Use `bun test` instead of `jest` or `vitest`
+- Use Vitest for tests (`bun run test`), not `bun test` or `jest`
 - Use `bun check` instead of `tsc --noEmit`
 - Use `bun build <file.html|file.ts|file.css>` instead of `webpack` or `esbuild`
 - Use `bun install` instead of `npm install` or `yarn install` or `pnpm install`
@@ -21,15 +21,19 @@ Default to using Bun instead of Node.js.
 
 ## Testing
 
-Use `bun test` to run tests.
+Use `bun run test`, which runs Vitest. Tests live in `test/`.
 
-```ts#index.test.ts
-import { test, expect } from "bun:test";
+```ts
+import { expect, it } from 'vitest'
 
-test("hello world", () => {
-  expect(1).toBe(1);
-});
+it('works', () => {
+  expect(1).toBe(1)
+})
 ```
+
+## Documentation
+
+Write JSDoc for every function and exported type. Update `docs/` when behaviour changes.
 
 ## Type checking
 
