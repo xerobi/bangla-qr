@@ -1,3 +1,4 @@
+import { describeTag } from '../core/describe.ts'
 import { BanglaQrError, type Issue, issue } from '../core/errors.ts'
 import { COUNTRY_BD, CURRENCY_BDT } from '../core/fields.ts'
 import { decodeTlv } from '../core/tlv.ts'
@@ -95,6 +96,30 @@ const LOCALIZED: Record<string, Rule> = {
 }
 
 /**
+ * Shows a valid value for a field, if one is known.
+ *
+ * @param path - Tag path.
+ * @returns A sentence to append, or an empty string.
+ */
+function exampleFor(path: string): string {
+  const example = describeTag(path)?.example
+  return example ? ` For example "${example}".` : ''
+}
+
+/**
+ * Says how to supply a missing field.
+ *
+ * @param path - Tag path.
+ * @returns The hint.
+ */
+function missingHint(path: string): string {
+  const info = describeTag(path)
+  if (!info?.property) return `Add tag ${path}.${exampleFor(path)}`
+  const flag = info.flag ? ` (CLI: ${info.flag})` : ''
+  return `Set \`${info.property}\`${flag} to add tag ${path}.${exampleFor(path)}`
+}
+
+/**
  * Applies a rule table to the values of one level of the payload.
  *
  * @param values - Values keyed by tag.
@@ -113,7 +138,7 @@ function applyRules(
     const value = values.get(tag)
     if (value === undefined) {
       if (rule.required) {
-        found.push(issue('MISSING_FIELD', path, `${rule.name} is missing.`, `Add tag ${path}.`))
+        found.push(issue('MISSING_FIELD', path, `${rule.name} is missing.`, missingHint(path)))
       }
       continue
     }
@@ -124,7 +149,7 @@ function applyRules(
           'TOO_LONG',
           path,
           `${rule.name} is ${length} characters.`,
-          `Use at most ${rule.max}.`,
+          `Use at most ${rule.max}: remove ${length - rule.max}.`,
         ),
       )
     } else if (rule.pattern && !rule.pattern.test(value)) {
@@ -133,7 +158,7 @@ function applyRules(
           'INVALID_VALUE',
           path,
           `${rule.name} "${value}" is invalid.`,
-          `Expected ${rule.expected}.`,
+          `Expected ${rule.expected ?? 'another value'}.${exampleFor(path)}`,
         ),
       )
     }
@@ -160,7 +185,12 @@ function checkRelations(values: Map<string, string>, found: Issue[]): void {
   const accounts = [...values].filter(([tag]) => Number(tag) >= 2 && Number(tag) <= 51)
   if (accounts.length === 0) {
     found.push(
-      issue('MISSING_FIELD', '26', 'No merchant account.', 'Add one with a tag from 02 to 51.'),
+      issue(
+        'MISSING_FIELD',
+        '26',
+        'No merchant account.',
+        'Set `merchantAccounts` (CLI: --account) with a tag from 02 to 51.',
+      ),
     )
   }
   for (const [tag, value] of accounts) {

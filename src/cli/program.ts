@@ -6,7 +6,6 @@ import pc from 'picocolors'
 import { crc16 } from '../core/crc.ts'
 import { BanglaQrError, formatIssue, issue } from '../core/errors.ts'
 import { ADDITIONAL_DATA_TAGS } from '../core/fields.ts'
-import { formatIssueBn } from '../core/messages-bn.ts'
 import { decodeTlv, encodeTlv } from '../core/tlv.ts'
 import type { BuildInput } from '../core/types.ts'
 import { type PaymentReference, withAmount } from '../payload/amount.ts'
@@ -14,6 +13,7 @@ import { buildPayload } from '../payload/build.ts'
 import { inspectPayload } from '../payload/inspect.ts'
 import { parsePayload } from '../payload/parse.ts'
 import { type ValidationResult, validatePayload } from '../payload/validate.ts'
+import { type BatchFlags, runBatch } from './batch.ts'
 import { fromStdin, imageBytes, terminalQr, writeImage } from './files.ts'
 import { type BuildFlags, type ImageFlags, toInput } from './input.ts'
 import { clean, type Io } from './io.ts'
@@ -25,20 +25,20 @@ import { complete } from './prompts.ts'
  * @param result - Result to show.
  * @param json - Print JSON instead of text.
  * @param io - Output.
- * @param bn - Explain in Bangla.
  * @returns The exit code: 0 when valid, otherwise 1.
  */
-function report(result: ValidationResult, json: boolean | undefined, io: Io, bn = false): number {
-  const format = bn ? formatIssueBn : formatIssue
+function report(result: ValidationResult, json: boolean | undefined, io: Io): number {
   if (json) {
     io.out(JSON.stringify(result, null, 2))
   } else {
-    for (const item of result.errors) io.err(pc.red(`error   ${clean(format(item))}`))
-    for (const item of result.warnings) io.err(pc.yellow(`warning ${clean(format(item))}`))
+    for (const item of result.errors) io.err(pc.red(`error   ${clean(formatIssue(item))}`))
+    for (const item of result.warnings) io.err(pc.yellow(`warning ${clean(formatIssue(item))}`))
     if (result.valid) io.out(pc.green('Valid Bangla QR payload.'))
   }
   return result.valid ? 0 : 1
 }
+
+const SHAPES = ['square', 'dots', 'rounded', 'classy', 'classy-rounded', 'extra-rounded']
 
 /**
  * Adds the image appearance options to a command.
@@ -47,7 +47,14 @@ function report(result: ValidationResult, json: boolean | undefined, io: Io, bn 
  * @returns The same command.
  */
 function withImageOptions(command: Command): Command {
+  for (const name of ['dot-style', 'corner-style', 'corner-dot-style']) {
+    command.addOption(new Option(`--${name} <shape>`, name.replaceAll('-', ' ')).choices(SHAPES))
+  }
   return command
+    .option('--corner-color <hex>', 'corner ring colour')
+    .option('--corner-dot-color <hex>', 'corner centre colour')
+    .option('--logo <file>', 'PNG logo for the middle')
+    .option('--logo-size <fraction>', 'logo width, default 0.2', Number)
     .option('--module-size <pixels>', 'pixels per module', Number)
     .option('--fg <hex>', 'foreground colour')
     .option('--bg <hex>', 'background colour')
@@ -132,9 +139,8 @@ export function createProgram(io: Io, version: string, setCode: (code: number) =
     .command('validate [payload]')
     .description('Check a payload and explain problems')
     .option('--json', 'print JSON')
-    .option('--bn', 'explain in Bangla')
-    .action(async (payload: string | undefined, flags: { json?: boolean; bn?: boolean }) => {
-      setCode(report(validatePayload(await fromStdin(payload)), flags.json, io, flags.bn))
+    .action(async (payload: string | undefined, flags: { json?: boolean }) => {
+      setCode(report(validatePayload(await fromStdin(payload)), flags.json, io))
     })
 
   withImageOptions(
@@ -170,6 +176,18 @@ export function createProgram(io: Io, version: string, setCode: (code: number) =
     },
   )
 
+  withImageOptions(
+    program
+      .command('batch <csv>')
+      .description('Write one QR image per CSV row')
+      .requiredOption('--out-dir <folder>', 'where to write the images')
+      .addOption(
+        new Option('--format <type>', 'image type').choices(['png', 'svg']).default('png'),
+      ),
+  ).action(async (file: string, flags: BatchFlags) => {
+    setCode(await runBatch(file, flags, io))
+  })
+
   program
     .command('inspect [payload]')
     .description('Show every tag with its meaning')
@@ -178,7 +196,8 @@ export function createProgram(io: Io, version: string, setCode: (code: number) =
       const nodes = inspectPayload(await fromStdin(argument))
       if (flags.json) return io.out(JSON.stringify(nodes, null, 2))
       for (const node of nodes) {
-        io.out(`${pc.cyan(node.tag)} ${node.name}: ${clean(node.value)}`)
+        const meaning = node.meaning ? pc.dim(` (${node.meaning})`) : ''
+        io.out(`${pc.cyan(node.tag)} ${node.name}: ${clean(node.value)}${meaning}`)
         for (const child of node.children ?? []) {
           io.out(`   ${pc.cyan(child.tag)} ${child.name}: ${clean(child.value)}`)
         }

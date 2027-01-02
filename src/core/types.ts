@@ -86,7 +86,7 @@ export interface BuildInput {
   /** Amount in taka, greater than zero with at most two decimal places. */
   amount?: string | number
   /** Defaults to `"dynamic"` when `amount` is set, otherwise `"static"`. */
-  pointOfInitiation?: 'static' | 'dynamic'
+  pointOfInitiation?: 'static' | 'dynamic' | 'omit'
   /** Tip or convenience fee behaviour. */
   tip?: Tip
   /** Bill number, reference label and similar values. */
@@ -95,6 +95,12 @@ export interface BuildInput {
   localized?: LocalizedMerchant
   /** Templates with tags 80 to 99. */
   unreservedTemplates?: UnreservedTemplate[]
+  /** Tag 62 sub-tags without a named property, such as 50 to 99. */
+  additionalDataExtra?: Record<string, string>
+  /** Tag 64 sub-tags other than 00 to 02. */
+  localizedExtra?: Record<string, string>
+  /** Reserved top-level objects, tags 65 to 79. */
+  reservedObjects?: TlvObject[]
 }
 
 /** One decoded Tag-Length-Value object. */
@@ -125,6 +131,12 @@ export interface BanglaQrData {
   crc?: string
   /** Templates with tags 80 to 99. */
   unreservedTemplates: UnreservedTemplate[]
+  /** Tag 62 sub-tags without a named property. */
+  additionalDataExtra?: Record<string, string>
+  /** Tag 64 sub-tags other than 00 to 02. */
+  localizedExtra?: Record<string, string>
+  /** Reserved top-level objects, tags 65 to 79. */
+  reservedObjects: TlvObject[]
   /** Every top-level object in order, including ones this library does not name. */
   objects: TlvObject[]
 }

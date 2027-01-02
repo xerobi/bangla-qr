@@ -1,7 +1,7 @@
 import { crc16 } from '../core/crc.ts'
 import { BanglaQrError, issue } from '../core/errors.ts'
 import { ADDITIONAL_DATA_TAGS, COUNTRY_BD, CURRENCY_BDT } from '../core/fields.ts'
-import { encodeTlv } from '../core/tlv.ts'
+import { decodeTlv, encodeTlv } from '../core/tlv.ts'
 import type { AdditionalData, BuildInput, MerchantAccount } from '../core/types.ts'
 import { validatePayload } from './validate.ts'
 
@@ -62,6 +62,43 @@ function encodeAdditional(data: AdditionalData): string {
 }
 
 /**
+ * Encodes template sub-tags that have no named property.
+ *
+ * @param values - Values keyed by sub-tag.
+ * @param parent - Template tag.
+ * @param reserved - Sub-tags that have their own property.
+ * @returns The encoded objects.
+ * @throws {@link BanglaQrError} If a sub-tag has its own property.
+ */
+function encodeExtra(
+  values: Record<string, string> | undefined,
+  parent: string,
+  reserved: string[],
+): string {
+  return Object.entries(values ?? {})
+    .sort()
+    .map(([tag, value]) => {
+      if (reserved.includes(tag))
+        fail(`${parent}.${tag}`, 'Sub-tag has its own property.', 'Use it.')
+      return encodeTlv(tag, value, `${parent}.${tag}`)
+    })
+    .join('')
+}
+
+/**
+ * Orders encoded objects by tag.
+ *
+ * @param body - Concatenated objects.
+ * @returns The same objects in tag order.
+ */
+function sortTlv(body: string): string {
+  return decodeTlv(body)
+    .sort((a, b) => a.tag.localeCompare(b.tag))
+    .map((object) => encodeTlv(object.tag, object.value))
+    .join('')
+}
+
+/**
  * Formats a taka amount or percentage without silently rounding it.
  *
  * @param value - Number or preformatted string.
@@ -82,14 +119,15 @@ function decimal(value: string | number): string {
  * buildPayload({
  *   merchantAccounts: [{ tag: '26', guid: 'com.example.bank', fields: { '01': 'M123' } }],
  *   merchantCategoryCode: '5411',
- *   merchantName: 'Anis Store',
+ *   merchantName: 'Rahim Store',
  *   merchantCity: 'Dhaka',
  *   amount: 150.5,
  * })
  */
 export function buildPayload(input: BuildInput): string {
   const initiation = input.pointOfInitiation ?? (input.amount === undefined ? 'static' : 'dynamic')
-  const parts = [encodeTlv('00', '01'), encodeTlv('01', initiation === 'static' ? '11' : '12')]
+  const parts = [encodeTlv('00', '01')]
+  if (initiation !== 'omit') parts.push(encodeTlv('01', initiation === 'static' ? '11' : '12'))
 
   const tags = input.merchantAccounts.map((account) => account.tag)
   const duplicate = tags.find((tag, index) => tags.indexOf(tag) !== index)
@@ -120,14 +158,24 @@ export function buildPayload(input: BuildInput): string {
   add('59', input.merchantName)
   add('60', input.merchantCity)
   add('61', input.postalCode)
-  if (input.additionalData) {
-    add('62', encodeAdditional(input.additionalData) || undefined)
+  if (input.additionalData || input.additionalDataExtra) {
+    const named = encodeAdditional(input.additionalData ?? {})
+    const extra = encodeExtra(input.additionalDataExtra, '62', Object.values(ADDITIONAL_DATA_TAGS))
+    add('62', sortTlv(named + extra) || undefined)
   }
   if (input.localized) {
     const { language, name, city } = input.localized
     let body = encodeTlv('00', language, '64.00') + encodeTlv('01', name, '64.01')
     if (city !== undefined) body += encodeTlv('02', city, '64.02')
+    body += encodeExtra(input.localizedExtra, '64', ['00', '01', '02'])
     add('64', body)
+  }
+  for (const { tag, value } of [...(input.reservedObjects ?? [])].sort((a, b) =>
+    a.tag.localeCompare(b.tag),
+  )) {
+    if (!(Number(tag) >= 65 && Number(tag) <= 79))
+      fail(tag, 'Tag is not reserved.', 'Use 65 to 79.')
+    add(tag, value)
   }
 
   for (const template of [...(input.unreservedTemplates ?? [])].sort((a, b) =>

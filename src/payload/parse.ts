@@ -76,6 +76,7 @@ export function toData(objects: TlvObject[]): BanglaQrData {
 
   const data: BanglaQrData = {
     unreservedTemplates,
+    reservedObjects: objects.filter(({ tag }) => Number(tag) >= 65 && Number(tag) <= 79),
     payloadFormatIndicator: values.get('00'),
     merchantAccounts,
     merchantCategoryCode: values.get('52'),
@@ -109,6 +110,9 @@ export function toData(objects: TlvObject[]): BanglaQrData {
       if (value !== undefined) result[name as keyof AdditionalData] = value
     }
     data.additionalData = result
+    const named = new Set(Object.values(ADDITIONAL_DATA_TAGS))
+    const extra = [...sub].filter(([tag]) => !named.has(tag))
+    if (extra.length > 0) data.additionalDataExtra = Object.fromEntries(extra)
   }
 
   const localized = values.get('64')
@@ -119,6 +123,8 @@ export function toData(objects: TlvObject[]): BanglaQrData {
       name: sub.get('01') ?? '',
       city: sub.get('02'),
     }
+    const extra = [...sub].filter(([tag]) => !['00', '01', '02'].includes(tag))
+    if (extra.length > 0) data.localizedExtra = Object.fromEntries(extra)
   }
   return data
 }

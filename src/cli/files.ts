@@ -20,13 +20,24 @@ export async function writeImage(
       issue('INVALID_VALUE', 'out', 'Unsupported image type.', 'End the file with .svg or .png.'),
     ])
   }
-  const { toPng, toSvg } = await import('../image/index.ts')
+  const { pngLogo, toPng, toSvg } = await import('../image/index.ts')
   const options = {
     moduleSize: flags.moduleSize,
     foreground: flags.fg,
     background: flags.bg,
     border: flags.border,
     ecc: flags.ecc,
+    dotStyle: flags.dotStyle,
+    cornerStyle: flags.cornerStyle,
+    cornerDotStyle: flags.cornerDotStyle,
+    cornerColor: flags.cornerColor,
+    cornerDotColor: flags.cornerDotColor,
+    logo: flags.logo
+      ? await pngLogo(
+          new Uint8Array(await readFile(flags.logo)),
+          flags.logoSize === undefined ? {} : { size: flags.logoSize },
+        )
+      : undefined,
   }
   const defined = Object.fromEntries(Object.entries(options).filter(([, v]) => v !== undefined))
   await writeFile(

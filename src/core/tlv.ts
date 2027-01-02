@@ -1,3 +1,4 @@
+import { describeTag } from './describe.ts'
 import { BanglaQrError, issue } from './errors.ts'
 import type { TlvObject } from './types.ts'
 
@@ -18,16 +19,40 @@ export function encodeTlv(tag: string, value: string, path: string = tag): strin
   }
   if (typeof value !== 'string' || value.length === 0) {
     throw new BanglaQrError([
-      issue('INVALID_VALUE', path, 'Value is empty or not a string.', 'Provide text or omit it.'),
+      issue(
+        'INVALID_VALUE',
+        path,
+        `${describeTag(path)?.label ?? `Tag ${path}`} is empty or not text.`,
+        'Provide a text value, or leave the property out if it is optional.',
+      ),
     ])
   }
   const length = [...value].length
   if (length > 99) {
     throw new BanglaQrError([
-      issue('TOO_LONG', path, `Value is ${length} characters.`, 'The limit is 99.'),
+      issue(
+        'TOO_LONG',
+        path,
+        `${describeTag(path)?.label ?? `Tag ${path}`} is ${length} characters.`,
+        `One object holds at most 99, so remove ${length - 99}.`,
+      ),
     ])
   }
   return `${tag}${String(length).padStart(2, '0')}${value}`
+}
+
+/**
+ * Says where to look when a header cannot be read.
+ *
+ * @param previous - Last object that was read.
+ * @param path - Parent tag path.
+ * @returns The hint.
+ */
+function previousHint(previous: TlvObject | undefined, path: string): string {
+  if (!previous) return 'A payload starts with a tag and length, such as 000201.'
+  const tag = path ? `${path}.${previous.tag}` : previous.tag
+  const label = describeTag(tag)?.label ?? 'unknown field'
+  return `The length of the previous object, tag ${tag} (${label}), is probably wrong.`
 }
 
 /**
@@ -52,7 +77,7 @@ export function decodeTlv(input: string, path = ''): TlvObject[] {
           'MALFORMED_TLV',
           path,
           `Invalid tag and length "${header}" at position ${offset}.`,
-          'Each object needs a two-digit tag and a length from 01 to 99. Check the previous length.',
+          previousHint(objects.at(-1), path),
         ),
       ])
     }
@@ -65,7 +90,7 @@ export function decodeTlv(input: string, path = ''): TlvObject[] {
           'MALFORMED_TLV',
           here,
           `Value should be ${length} characters but the data ends early.`,
-          'The code may be truncated or the length is wrong.',
+          `The code is cut short, or the length of tag ${here} is too large.`,
         ),
       ])
     }

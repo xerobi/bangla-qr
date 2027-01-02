@@ -2,7 +2,15 @@ import { readFile } from 'node:fs/promises'
 
 import { BanglaQrError, issue } from '../core/errors.ts'
 import { ADDITIONAL_DATA_TAGS } from '../core/fields.ts'
-import type { AdditionalData, BuildInput, MerchantAccount, Tip } from '../core/types.ts'
+import type {
+  AdditionalData,
+  BanglaQrData,
+  BuildInput,
+  MerchantAccount,
+  Tip,
+} from '../core/types.ts'
+import type { DotStyle } from '../image/index.ts'
+import { toBuildInput } from '../payload/convert.ts'
 
 /** Options shared by commands that can write an image. */
 export interface ImageFlags {
@@ -13,6 +21,13 @@ export interface ImageFlags {
   border?: number
   ecc?: 'L' | 'M' | 'Q' | 'H'
   terminal?: boolean
+  dotStyle?: DotStyle
+  cornerStyle?: DotStyle
+  cornerDotStyle?: DotStyle
+  cornerColor?: string
+  cornerDotColor?: string
+  logo?: string
+  logoSize?: number
 }
 
 /** Options of the `build` command. */
@@ -83,6 +98,17 @@ function parseTip(spec: string): Tip {
 }
 
 /**
+ * Accepts both builder input and the output of `parse`.
+ *
+ * @param json - Parsed file contents.
+ * @returns Builder input.
+ */
+export function fromJson(json: unknown): Partial<BuildInput> {
+  const data = json as BanglaQrData
+  return Array.isArray(data.objects) ? toBuildInput(data) : (json as Partial<BuildInput>)
+}
+
+/**
  * Merges the JSON file, if any, with the flags. Flags win.
  *
  * @param flags - Parsed options.
@@ -90,8 +116,10 @@ function parseTip(spec: string): Tip {
  */
 export async function toInput(flags: BuildFlags): Promise<Partial<BuildInput>> {
   const input: Partial<BuildInput> = flags.input
-    ? (JSON.parse(await readFile(flags.input, 'utf8')) as Partial<BuildInput>)
+    ? fromJson(JSON.parse(await readFile(flags.input, 'utf8')))
     : {}
+  // A new amount on a parsed code makes it dynamic.
+  if (flags.amount !== undefined && !flags.initiation) delete input.pointOfInitiation
   if (flags.account) input.merchantAccounts = flags.account.map(parseAccount)
   if (flags.mcc !== undefined) input.merchantCategoryCode = flags.mcc
   if (flags.name !== undefined) input.merchantName = flags.name

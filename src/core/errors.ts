@@ -1,3 +1,5 @@
+import { describeTag } from './describe.ts'
+
 /** Stable, machine-readable identifier of a problem. */
 export type IssueCode =
   | 'EMPTY_PAYLOAD'
@@ -20,6 +22,8 @@ export interface Issue {
   severity: 'error' | 'warning'
   /** Tag path such as `"59"` or `"62.01"`; empty for the whole payload. */
   path: string
+  /** Name of the field at `path`, such as `Merchant name`. */
+  field?: string
   /** What is wrong. */
   message: string
   /** How to fix it. */
@@ -58,15 +62,16 @@ export function issue(
   hint: string,
   severity: Issue['severity'] = 'error',
 ): Issue {
-  return { code, severity, path, message, hint }
+  return { code, severity, path, field: describeTag(path)?.label, message, hint }
 }
 
 /**
  * Turns an issue into one readable line.
  *
  * @param item - The issue to format.
- * @returns For example `[59] Merchant name is missing. Add tag 59.`
+ * @returns For example `[59 Merchant name] Merchant name is missing. ...`
  */
 export function formatIssue(item: Issue): string {
-  return `${item.path ? `[${item.path}] ` : ''}${item.message} ${item.hint}`
+  const where = [item.path, item.field].filter(Boolean).join(' ')
+  return `${item.path ? `[${where}] ` : ''}${item.message} ${item.hint}`
 }

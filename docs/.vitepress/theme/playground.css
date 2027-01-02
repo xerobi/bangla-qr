@@ -1,0 +1,24 @@
+.playground label {
+  display: block;
+  margin-bottom: 12px;
+}
+.playground input,
+.playground textarea {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg-soft);
+}
+.playground pre {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.playground .problem {
+  color: var(--vp-c-danger-1);
+}
+.playground svg {
+  max-width: 100%;
+  height: auto;
+}

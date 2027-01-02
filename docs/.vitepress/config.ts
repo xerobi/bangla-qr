@@ -16,6 +16,7 @@ export default defineConfig({
       { text: 'Guide', link: '/getting-started' },
       { text: 'API', link: '/api' },
       { text: 'CLI', link: '/cli' },
+      { text: 'Playground', link: '/playground' },
       { text: 'npm', link: 'https://www.npmjs.com/package/bangla-qr' },
     ],
     sidebar: [
@@ -24,6 +25,7 @@ export default defineConfig({
         items: [
           { text: 'Getting started', link: '/getting-started' },
           { text: 'Payload format', link: '/format' },
+          { text: 'Playground', link: '/playground' },
         ],
       },
       {

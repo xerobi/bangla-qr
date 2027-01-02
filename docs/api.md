@@ -4,19 +4,19 @@
 
 Returns the payload string. Throws `BanglaQrError` if the result would be invalid. Currency and country are always BDT and BD.
 
-| Field                  | Required | Notes                                                                                                                                                                                 |
-| ---------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `merchantAccounts`     | yes      | `{ tag, value }` for tags 02 to 25, or `{ tag, guid, fields }` for 26 to 51                                                                                                           |
-| `merchantCategoryCode` | yes      | 4 digits                                                                                                                                                                              |
-| `merchantName`         | yes      | up to 25 ASCII characters                                                                                                                                                             |
-| `merchantCity`         | yes      | up to 15 ASCII characters                                                                                                                                                             |
-| `postalCode`           | no       | up to 10 characters                                                                                                                                                                   |
-| `amount`               | no       | above zero, at most 2 decimals                                                                                                                                                        |
-| `pointOfInitiation`    | no       | `static` or `dynamic`; follows `amount` by default                                                                                                                                    |
-| `tip`                  | no       | `{ type: 'prompt' }`, `{ type: 'fixed', amount }` or `{ type: 'percentage', percentage }`                                                                                             |
-| `additionalData`       | no       | `billNumber`, `mobileNumber`, `storeLabel`, `loyaltyNumber`, `referenceLabel`, `customerLabel`, `terminalLabel`, `purpose`, `consumerDataRequest`, `merchantTaxId`, `merchantChannel` |
-| `localized`            | no       | `{ language, name, city? }`                                                                                                                                                           |
-| `unreservedTemplates`  | no       | `{ tag, guid, fields }` for tags 80 to 99                                                                                                                                             |
+| Field | Required | Notes |
+| --- | --- | --- |
+| `merchantAccounts` | yes | `{ tag, value }` for tags 02 to 25, or `{ tag, guid, fields }` for 26 to 51 |
+| `merchantCategoryCode` | yes | 4 digits |
+| `merchantName` | yes | up to 25 ASCII characters |
+| `merchantCity` | yes | up to 15 ASCII characters |
+| `postalCode` | no | up to 10 characters |
+| `amount` | no | above zero, at most 2 decimals |
+| `pointOfInitiation` | no | `static` or `dynamic`; follows `amount` by default |
+| `tip` | no | `{ type: 'prompt' }`, `{ type: 'fixed', amount }` or `{ type: 'percentage', percentage }` |
+| `additionalData` | no | `billNumber`, `mobileNumber`, `storeLabel`, `loyaltyNumber`, `referenceLabel`, `customerLabel`, `terminalLabel`, `purpose`, `consumerDataRequest`, `merchantTaxId`, `merchantChannel` |
+| `localized` | no | `{ language, name, city? }` |
+| `unreservedTemplates` | no | `{ tag, guid, fields }` for tags 80 to 99 |
 
 ## parsePayload(payload, options?)
 
@@ -30,17 +30,22 @@ Never throws for bad payloads. Returns `{ valid, errors, warnings, data? }`.
 
 Returns a dynamic copy of a valid code with the amount and optional `billNumber` and `referenceLabel`. All other fields are kept.
 
+## toBuildInput(data)
+
+Turns parsed data (or its saved JSON) back into `buildPayload` input without losing objects. Objects are written in tag order.
+
+## categoryName(code)
+
+Short name of a common merchant category code, or `undefined`.
+
 ## inspectPayload(payload)
 
 Returns every object with its meaning. It skips the checksum and field rules, so it works on invalid codes.
 
-## formatIssueBn(issue)
-
-Like `formatIssue`, with a Bangla explanation.
-
 ## bangla-qr/image
 
-- `toSvg(source, { moduleSize, foreground, background, border, ecc })`: SVG string.
+- `toSvg(source, { moduleSize, foreground, background, border, ecc, dotStyle, cornerStyle, cornerDotStyle, cornerColor, cornerDotColor, logo })`: SVG string.
+- `pngLogo(bytes, { size })`: prepares a PNG file as the `logo` option.
 - `toDataUrl(source, options)`: PNG `data:` URL.
 - `toTerminal(source)`: text for a terminal.
 - `toPng(source, { moduleSize, foreground, background })`: PNG bytes.

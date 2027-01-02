@@ -18,6 +18,25 @@ import type { BuildInput } from '../core/types.ts'
 import { buildPayload } from '../payload/build.ts'
 import { type ValidationResult, validatePayload } from '../payload/validate.ts'
 
+/** Shape of modules and corner patterns. */
+export type DotStyle = 'square' | 'dots' | 'rounded' | 'classy' | 'classy-rounded' | 'extra-rounded'
+
+/** A picture in the middle of the code. */
+export interface Logo {
+  /** URL or `data:` URL, used by SVG. */
+  src?: string
+  /** Decoded pixels, used by PNG. */
+  image?: Parameters<typeof decodeQR>[0]
+  /** Width as a fraction of the code. qrbar defaults to 0.2. */
+  size?: number
+  /** Clear space around the logo in modules. */
+  padding?: number
+  /** Colour of a plate behind the logo. */
+  background?: string
+  /** Corner rounding from 0 (sharp) to 0.5 (circle). */
+  radius?: number
+}
+
 /** Appearance of an SVG or PNG image. */
 export interface ImageOptions {
   /** Pixels per module. qrbar defaults to 10 for SVG and 8 for PNG. */
@@ -30,6 +49,18 @@ export interface ImageOptions {
   border?: number
   /** Error correction level. Defaults to `M`; use `Q` or `H` for prints that wear. */
   ecc?: 'L' | 'M' | 'Q' | 'H'
+  /** Shape of the data modules. */
+  dotStyle?: DotStyle
+  /** Shape of the corner rings. */
+  cornerStyle?: DotStyle
+  /** Shape of the corner centres. */
+  cornerDotStyle?: DotStyle
+  /** Colour of the corner rings. */
+  cornerColor?: string
+  /** Colour of the corner centres. */
+  cornerDotColor?: string
+  /** Logo in the middle. Error correction becomes `H` unless `ecc` is set. */
+  logo?: Logo
 }
 
 /** A PNG file as bytes, or decoded pixels such as a canvas `ImageData`. */
@@ -45,17 +76,42 @@ export type QrDecoder<T> = (image: T) => QrDecoderResult | Promise<QrDecoderResu
 export type QrDecoderResult = string | { text: string } | null | undefined
 
 /**
- * Builds or checks a payload, then encodes it then encodes it.
+ * Builds or checks a payload, then encodes it.
  *
  * @param source - Builder input, or a payload string.
  * @returns The qrbar symbol.
  * @throws {@link BanglaQrError} If the code would be invalid.
  */
-function toSymbol(source: BuildInput | string, ecc: ImageOptions['ecc'] = 'M') {
-  if (typeof source !== 'string') return encodeQR(buildPayload(source), { ecc })
+function toSymbol(source: BuildInput | string, ecc: ImageOptions['ecc'] = 'M', minVersion = 1) {
+  if (typeof source !== 'string') return encodeQR(buildPayload(source), { ecc, minVersion })
   const { valid, errors } = validatePayload(source)
   if (!valid) throw new BanglaQrError(errors)
-  return encodeQR(source, { ecc })
+  return encodeQR(source, { ecc, minVersion })
+}
+
+/**
+ * Decodes a PNG logo into the form both renderers accept.
+ *
+ * @param png - PNG file bytes.
+ * @param logo - Size and placement.
+ * @returns The logo option.
+ */
+export async function pngLogo(png: Uint8Array, logo: Logo = {}): Promise<Logo> {
+  let binary = ''
+  for (const byte of png) binary += String.fromCharCode(byte)
+  return { ...logo, src: `data:image/png;base64,${btoa(binary)}`, image: await decodePNG(png) }
+}
+
+/**
+ * Encodes with settings that suit the options: a logo needs more error correction.
+ *
+ * @param source - Builder input, or a payload string.
+ * @param options - Appearance.
+ * @returns The qrbar symbol.
+ */
+function styledSymbol(source: BuildInput | string, options: ImageOptions) {
+  const ecc = options.ecc ?? (options.logo ? 'H' : 'M')
+  return toSymbol(source, ecc, options.logo ? 2 : 1)
 }
 
 /**
@@ -67,7 +123,7 @@ function toSymbol(source: BuildInput | string, ecc: ImageOptions['ecc'] = 'M') {
  * @throws {@link BanglaQrError} If the code would be invalid.
  */
 export function toSvg(source: BuildInput | string, options: ImageOptions = {}): string {
-  return renderSVG(toSymbol(source, options.ecc), options)
+  return renderSVG(styledSymbol(source, options), options as Parameters<typeof renderSVG>[1])
 }
 
 /**
@@ -79,7 +135,7 @@ export function toSvg(source: BuildInput | string, options: ImageOptions = {}): 
  * @throws {@link BanglaQrError} If the code would be invalid.
  */
 export function toPng(source: BuildInput | string, options: ImageOptions = {}): Uint8Array {
-  return renderPNG(toSymbol(source, options.ecc), options)
+  return renderPNG(styledSymbol(source, options), options as Parameters<typeof renderPNG>[1])
 }
 
 /**
@@ -91,7 +147,10 @@ export function toPng(source: BuildInput | string, options: ImageOptions = {}): 
  * @throws {@link BanglaQrError} If the code would be invalid.
  */
 export function toDataUrl(source: BuildInput | string, options: ImageOptions = {}): string {
-  return renderPNGDataURL(toSymbol(source, options.ecc), options)
+  return renderPNGDataURL(
+    styledSymbol(source, options),
+    options as Parameters<typeof renderPNGDataURL>[1],
+  )
 }
 
 /**

@@ -4,9 +4,13 @@ import {
   BanglaQrError,
   type BuildInput,
   buildPayload,
-  formatIssueBn,
+  categoryName,
+  crc16,
+  encodeTlv,
+  formatIssue,
   inspectPayload,
   parsePayload,
+  toBuildInput,
   validatePayload,
   withAmount,
 } from '../../src/index.ts'
@@ -14,7 +18,7 @@ import {
 const input: BuildInput = {
   merchantAccounts: [{ tag: '26', guid: 'com.example.bank', fields: { '01': 'M123' } }],
   merchantCategoryCode: '5411',
-  merchantName: 'Anis Store',
+  merchantName: 'Rahim Store',
   merchantCity: 'Dhaka',
   additionalData: { storeLabel: 'S1' },
   unreservedTemplates: [{ tag: '80', guid: 'com.example.shop', fields: { '01': 'x' } }],
@@ -38,7 +42,7 @@ describe('withAmount', () => {
   })
 })
 
-describe('inspectPayload and Bangla messages', () => {
+describe('inspectPayload and messages', () => {
   it('names tags and sub-tags', () => {
     const nodes = inspectPayload(buildPayload(input))
     const account = nodes.find((node) => node.tag === '26')
@@ -46,8 +50,48 @@ describe('inspectPayload and Bangla messages', () => {
     expect(account?.children?.[0]?.name).toBe('GUID')
   })
 
-  it('explains in Bangla', () => {
-    const [first] = validatePayload('').errors
-    expect(first && formatIssueBn(first)).toContain('QR')
+  it('names the field and the fix', () => {
+    expect(() => buildPayload({ ...input, merchantName: 'a'.repeat(28) })).toThrow(
+      /59 Merchant name.*remove 3/,
+    )
+    const [first] = validatePayload('000201').errors.filter((error) => error.path === '59')
+    expect(first && formatIssue(first)).toContain('merchantName')
+  })
+
+  it('names common categories', () => {
+    expect(categoryName('5411')).toContain('Grocery')
+    expect(categoryName('0000')).toBeUndefined()
+  })
+})
+
+describe('toBuildInput', () => {
+  const full: BuildInput = {
+    ...input,
+    amount: '10',
+    tip: { type: 'fixed', amount: '2' },
+    additionalDataExtra: { '50': 'network' },
+    localized: { language: 'bn', name: 'রহিম' },
+    localizedExtra: { '03': 'x' },
+    reservedObjects: [{ tag: '65', value: 'future' }],
+  }
+
+  it('rebuilds the identical payload from saved JSON', () => {
+    const payload = buildPayload(full)
+    const saved = JSON.parse(JSON.stringify(parsePayload(payload)))
+    expect(buildPayload(toBuildInput(saved))).toBe(payload)
+  })
+
+  it('keeps a code without a point of initiation', () => {
+    const body = [
+      encodeTlv('00', '01'),
+      encodeTlv('02', '4111'),
+      encodeTlv('52', '5411'),
+      encodeTlv('53', '050'),
+      encodeTlv('58', 'BD'),
+      encodeTlv('59', 'A'),
+      encodeTlv('60', 'B'),
+    ].join('')
+    const payload = `${body}6304${crc16(`${body}6304`)}`
+    expect(buildPayload(toBuildInput(parsePayload(payload)))).toBe(payload)
   })
 })

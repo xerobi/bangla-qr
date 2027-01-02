@@ -1,4 +1,5 @@
 import { ADDITIONAL_DATA_TAGS } from '../core/fields.ts'
+import { categoryName } from '../core/mcc.ts'
 import { decodeTlv } from '../core/tlv.ts'
 
 /** One object of a payload with its meaning. */
@@ -11,6 +12,8 @@ export interface InspectNode {
   length: number
   /** Raw value. */
   value: string
+  /** What the value stands for, when known. */
+  meaning?: string
   /** Contents of a template. */
   children?: InspectNode[]
 }
@@ -65,6 +68,21 @@ function subName(parent: string, tag: string): string {
 }
 
 /**
+ * Explains a coded value.
+ *
+ * @param tag - Top-level tag.
+ * @param value - Its value.
+ * @returns The meaning, if known.
+ */
+function meaningOf(tag: string, value: string): string | undefined {
+  if (tag === '52') return categoryName(value)
+  if (tag === '01') return { '11': 'Static', '12': 'Dynamic' }[value]
+  if (tag === '53') return value === '050' ? 'Bangladeshi taka' : undefined
+  if (tag === '58') return value === 'BD' ? 'Bangladesh' : undefined
+  return undefined
+}
+
+/**
  * Explains a payload object by object. It does not check the checksum or field rules,
  * so it also works on codes that fail validation.
  *
@@ -76,6 +94,8 @@ export function inspectPayload(payload: string): InspectNode[] {
   return decodeTlv(payload).map(({ tag, value }) => {
     const id = Number(tag)
     const node: InspectNode = { tag, name: nameOf(tag), length: [...value].length, value }
+    const meaning = meaningOf(tag, value)
+    if (meaning) node.meaning = meaning
     if ((id >= 26 && id <= 51) || id === 62 || id === 64 || id >= 80) {
       node.children = decodeTlv(value, tag).map((child) => ({
         tag: child.tag,
